@@ -9,26 +9,26 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public final class StaminaSyncMessage implements IMessage {
 
-    private int stamina;
-    private int maxStamina;
+    private float stamina;
+    private float maxStamina;
 
     public StaminaSyncMessage() {}
 
-    public StaminaSyncMessage(int stamina, int maxStamina, int regenCooldown) {
+    public StaminaSyncMessage(float stamina, float maxStamina, int regenCooldown) {
         this.stamina = stamina;
         this.maxStamina = maxStamina;
     }
 
     @Override
     public void fromBytes(ByteBuf buf) {
-        stamina = buf.readShort();
-        maxStamina = buf.readShort();
+        stamina = buf.readFloat();
+        maxStamina = buf.readFloat();
     }
 
     @Override
     public void toBytes(ByteBuf buf) {
-        buf.writeShort(stamina);
-        buf.writeShort(maxStamina);
+        buf.writeFloat(stamina);
+        buf.writeFloat(maxStamina);
     }
 
     public static final class Handler implements IMessageHandler<StaminaSyncMessage, IMessage> {

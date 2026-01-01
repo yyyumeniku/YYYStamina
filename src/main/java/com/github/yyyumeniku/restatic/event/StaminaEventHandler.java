@@ -34,19 +34,20 @@ public final class StaminaEventHandler {
         UUID id = player.getUniqueID();
         int[] counters = playerCounters.computeIfAbsent(id, k -> new int[2]);
         boolean changed = false;
-        boolean exhausted = stamina.getStamina() <= 0;
+        boolean exhausted = stamina.isExhausted();
 
         // Prevent sprinting when exhausted
         if (exhausted && player.isSprinting()) {
             player.setSprinting(false);
         }
 
-        // Sprint stamina consumption
+        // Sprint stamina consumption - now uses 0.25 (quarter) increments
         if (REStaticConfig.sprintingConsumesStamina && player.isSprinting()) {
             if (++counters[0] >= REStaticConfig.sprintingConsumptionRate) {
                 counters[0] = 0;
-                if (stamina.hasEnoughStamina(REStaticConfig.sprintingStaminaCost)) {
-                    stamina.spend(REStaticConfig.sprintingStaminaCost);
+                float cost = REStaticConfig.sprintingStaminaCost * IStamina.QUARTER; // Convert to quarter-based
+                if (stamina.hasEnoughStamina(cost)) {
+                    stamina.spend(cost);
                     changed = true;
                 } else if (REStaticConfig.stopSprintingWhenExhausted) {
                     player.setSprinting(false);
@@ -56,7 +57,7 @@ public final class StaminaEventHandler {
             counters[0] = 0;
         }
 
-        // Regeneration
+        // Regeneration - regenerates 0.25 (quarter) per tick cycle
         if (stamina.getRegenCooldown() > 0) {
             stamina.setRegenCooldown(stamina.getRegenCooldown() - 1);
             changed = true;
@@ -64,7 +65,7 @@ public final class StaminaEventHandler {
                    player.getFoodStats().getFoodLevel() >= 6) {
             if (++counters[1] >= stamina.getRegenRate()) {
                 counters[1] = 0;
-                stamina.increase(1);
+                stamina.increase(IStamina.QUARTER); // Regenerate 0.25 per cycle
                 changed = true;
             }
         } else {

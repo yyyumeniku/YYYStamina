@@ -12,23 +12,41 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 /**
- * API for other mods to interact with the stamina system.
+ * Helper API for other mods to interact with the stamina system.
+ * Provides server-side, client-side, and generic methods.
+ * 
+ * <h2>Stamina System Overview</h2>
+ * REStatic uses a float-based stamina system with quarter-point precision.
+ * <ul>
+ *   <li>Values: 0.25, 0.50, 0.75, 1.0, 1.25, ... (increments of 0.25)</li>
+ *   <li>Default max stamina: 10.0</li>
+ *   <li>Regenerates 0.25 per tick cycle</li>
+ * </ul>
+ * 
+ * <h2>Stamina Constants</h2>
+ * Use constants for clarity:
+ * <ul>
+ *   <li>{@code IStamina.QUARTER} = 0.25f</li>
+ *   <li>{@code IStamina.HALF} = 0.50f</li>
+ *   <li>{@code IStamina.THREE_QUARTERS} = 0.75f</li>
+ *   <li>{@code IStamina.FULL} = 1.0f</li>
+ * </ul>
  */
 public class StaminaHelper {
 
     // ==================== SERVER SIDE ====================
 
-    public static int getStamina(EntityPlayerMP player) {
+    public static float getStamina(EntityPlayerMP player) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
-        return stamina != null ? stamina.getStamina() : 0;
+        return stamina != null ? stamina.getStamina() : 0f;
     }
 
-    public static int getMaxStamina(EntityPlayerMP player) {
+    public static float getMaxStamina(EntityPlayerMP player) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
-        return stamina != null ? stamina.getMaxStamina() : 20;
+        return stamina != null ? stamina.getMaxStamina() : 10.0f;
     }
 
-    public static void setStamina(EntityPlayerMP player, int amount) {
+    public static void setStamina(EntityPlayerMP player, float amount) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
         if (stamina != null) {
             stamina.setStamina(amount);
@@ -36,7 +54,7 @@ public class StaminaHelper {
         }
     }
 
-    public static void setMaxStamina(EntityPlayerMP player, int maxStamina) {
+    public static void setMaxStamina(EntityPlayerMP player, float maxStamina) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
         if (stamina != null) {
             stamina.setMaxStamina(maxStamina);
@@ -44,7 +62,7 @@ public class StaminaHelper {
         }
     }
 
-    public static void increaseStamina(EntityPlayerMP player, int amount) {
+    public static void increaseStamina(EntityPlayerMP player, float amount) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
         if (stamina != null) {
             stamina.increase(amount);
@@ -52,7 +70,7 @@ public class StaminaHelper {
         }
     }
 
-    public static void decreaseStamina(EntityPlayerMP player, int amount) {
+    public static void decreaseStamina(EntityPlayerMP player, float amount) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
         if (stamina != null) {
             stamina.decrease(amount);
@@ -60,7 +78,7 @@ public class StaminaHelper {
         }
     }
 
-    public static boolean spendStamina(EntityPlayerMP player, int amount) {
+    public static boolean spendStamina(EntityPlayerMP player, float amount) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
         if (stamina != null && stamina.hasEnoughStamina(amount)) {
             stamina.spend(amount);
@@ -70,7 +88,7 @@ public class StaminaHelper {
         return false;
     }
 
-    public static boolean hasEnoughStamina(EntityPlayerMP player, int amount) {
+    public static boolean hasEnoughStamina(EntityPlayerMP player, float amount) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
         return stamina != null && stamina.hasEnoughStamina(amount);
     }
@@ -101,45 +119,53 @@ public class StaminaHelper {
 
     // ==================== CLIENT SIDE ====================
 
-    public static int getClientStamina() {
+    public static float getClientStamina() {
         return ClientStaminaData.getStamina();
     }
 
-    public static int getClientMaxStamina() {
+    public static float getClientMaxStamina() {
         return ClientStaminaData.getMaxStamina();
     }
 
-    public static boolean clientHasEnoughStamina(int amount) {
-        return ClientStaminaData.getStamina() >= amount;
+    public static boolean clientHasEnoughStamina(float amount) {
+        return ClientStaminaData.getStamina() >= amount - 0.001f;
     }
 
     public static boolean isClientExhausted() {
-        return ClientStaminaData.getStamina() <= 0;
+        return ClientStaminaData.getStamina() <= 0.001f;
+    }
+    
+    public static float getClientStaminaPercentage() {
+        return ClientStaminaData.getStaminaPercentage();
+    }
+    
+    public static int getClientTotalQuarters() {
+        return ClientStaminaData.getTotalQuarters();
     }
 
     // ==================== GENERIC ====================
 
-    public static int getStamina(EntityPlayer player) {
+    public static float getStamina(EntityPlayer player) {
         if (player instanceof EntityPlayerMP) {
             return getStamina((EntityPlayerMP) player);
         } else if (player instanceof EntityPlayerSP) {
             return getClientStamina();
         }
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
-        return stamina != null ? stamina.getStamina() : 0;
+        return stamina != null ? stamina.getStamina() : 0f;
     }
 
-    public static int getMaxStamina(EntityPlayer player) {
+    public static float getMaxStamina(EntityPlayer player) {
         if (player instanceof EntityPlayerMP) {
             return getMaxStamina((EntityPlayerMP) player);
         } else if (player instanceof EntityPlayerSP) {
             return getClientMaxStamina();
         }
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
-        return stamina != null ? stamina.getMaxStamina() : 20;
+        return stamina != null ? stamina.getMaxStamina() : 10.0f;
     }
 
-    public static boolean hasEnoughStamina(EntityPlayer player, int amount) {
+    public static boolean hasEnoughStamina(EntityPlayer player, float amount) {
         if (player instanceof EntityPlayerMP) {
             return hasEnoughStamina((EntityPlayerMP) player, amount);
         } else if (player instanceof EntityPlayerSP) {
@@ -157,5 +183,16 @@ public class StaminaHelper {
         }
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
         return stamina != null && stamina.isExhausted();
+    }
+    
+    public static float getStaminaPercentage(EntityPlayer player) {
+        if (player instanceof EntityPlayerMP) {
+            IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
+            return stamina != null ? stamina.getStaminaPercentage() : 0f;
+        } else if (player instanceof EntityPlayerSP) {
+            return getClientStaminaPercentage();
+        }
+        IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
+        return stamina != null ? stamina.getStaminaPercentage() : 0f;
     }
 }
