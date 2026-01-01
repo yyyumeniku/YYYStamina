@@ -20,3 +20,9 @@ build
 # other
 eclipse
 run
+
+# python venv
+.venv
+
+# resource packs (not part of mod)
+Elenai_Dodge_Feathers_Legendarydashbar_1.1/
