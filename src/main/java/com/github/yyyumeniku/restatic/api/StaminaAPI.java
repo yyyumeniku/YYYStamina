@@ -200,14 +200,32 @@ public final class StaminaAPI {
     // ==================== STAMINA CHECKS ====================
 
     /**
-     * Checks if a player has at least the specified amount of stamina.
+     * Checks if a player has at least the specified amount of stamina (float version).
+     * Returns TRUE only if player's current stamina >= amount.
+     * Returns FALSE if current stamina < amount or capability not present.
+     * 
      * @param player The player
-     * @param amount The amount to check
+     * @param amount The amount to check (float for quarter-point precision)
      * @return true if player has enough stamina, false otherwise
      */
     public static boolean hasStamina(EntityPlayer player, float amount) {
         IStamina stamina = getStaminaCapability(player);
-        return stamina != null && stamina.hasEnoughStamina(amount);
+        if (stamina == null) return false;
+        return stamina.getStamina() >= amount - 0.001f; // Direct comparison with epsilon
+    }
+
+    /**
+     * Checks if a player has at least the specified amount of stamina (int version).
+     * Provided for backwards compatibility with mods using integer stamina values.
+     * Returns TRUE only if player's current stamina >= amount.
+     * Returns FALSE if current stamina < amount or capability not present.
+     * 
+     * @param player The player
+     * @param amount The amount to check (integer, will be compared as float)
+     * @return true if player has enough stamina, false otherwise
+     */
+    public static boolean hasStamina(EntityPlayer player, int amount) {
+        return hasStamina(player, (float) amount);
     }
 
     /**

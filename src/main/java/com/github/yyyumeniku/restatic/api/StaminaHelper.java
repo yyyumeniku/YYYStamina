@@ -90,7 +90,15 @@ public class StaminaHelper {
 
     public static boolean hasEnoughStamina(EntityPlayerMP player, float amount) {
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
-        return stamina != null && stamina.hasEnoughStamina(amount);
+        if (stamina == null) return false;
+        return stamina.getStamina() >= amount - 0.001f;
+    }
+
+    /**
+     * Integer version for backwards compatibility.
+     */
+    public static boolean hasEnoughStamina(EntityPlayerMP player, int amount) {
+        return hasEnoughStamina(player, (float) amount);
     }
 
     public static boolean isExhausted(EntityPlayerMP player) {
@@ -172,7 +180,15 @@ public class StaminaHelper {
             return clientHasEnoughStamina(amount);
         }
         IStamina stamina = player.getCapability(StaminaProvider.STAMINA_CAP, null);
-        return stamina != null && stamina.hasEnoughStamina(amount);
+        if (stamina == null) return false;
+        return stamina.getStamina() >= amount - 0.001f;
+    }
+
+    /**
+     * Integer version for backwards compatibility.
+     */
+    public static boolean hasEnoughStamina(EntityPlayer player, int amount) {
+        return hasEnoughStamina(player, (float) amount);
     }
 
     public static boolean isExhausted(EntityPlayer player) {
